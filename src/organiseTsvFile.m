@@ -9,13 +9,13 @@ function organiseTsvFile(subject, session, mainDir, taskNames)
   cleaningOption = 1;
 
   % define the task names
-%   taskNames = {'RhythmBlock'}; % 'PitchFT' % 'RhythmFT', % 'Nonmetric', 'RhythmBlock'
+  %   taskNames = {'RhythmBlock'}; % 'PitchFT' % 'RhythmFT', % 'Nonmetric', 'RhythmBlock'
 
   for iTask = 1:length(taskNames)
 
     % raw and source data path
     rawDir = fullfile(mainDir, taskNames{iTask}, 'raw');
-    sourceDir =  fullfile(mainDir, taskNames{1}, 'source'); %source is only in Nonmetric
+    sourceDir =  fullfile(mainDir, taskNames{1}, 'source'); % source is only in Nonmetric
 
     % tsv file location
     rawFuncDir = fullfile(rawDir, subject, session, 'func');
@@ -44,7 +44,7 @@ function organiseTsvFile(subject, session, mainDir, taskNames)
       outputFileName = strrep(tsvFileName, '.tsv', outputTag);
 
       % save as tsv in source with tag
-%      bids.util.tsvwrite(fullfile(sourceFuncDir, outputFileName), output);
+      %      bids.util.tsvwrite(fullfile(sourceFuncDir, outputFileName), output);
 
       % save as tsv in raw
       bids.util.tsvwrite(fullfile(tsvFileFolder, tsvFileName), output);

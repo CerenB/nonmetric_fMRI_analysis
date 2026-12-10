@@ -5,18 +5,18 @@ function [img, outputName] = convertTstatsToZscore(inputImgName,  df)
   hdr = spm_vol(inputImgName);
   img = spm_read_vols(hdr);
 
-  %replace nans with zeros
-  img(isnan(img(:)))=0;
+  % replace nans with zeros
+  img(isnan(img(:))) = 0;
 
-  % rename 
-  [~, name, ext]= fileparts(inputImgName);
-  if contains(name,'T')
+  % rename
+  [~, name, ext] = fileparts(inputImgName);
+  if contains(name, 'T')
     newName = replace(name, 'T', 'Z');
   else
     newName = [name, '_Zmap'];
   end
-  newName = [newName,ext];
-  
+  newName = [newName, ext];
+
   hdr.fname = spm_file(hdr.fname, 'filename', newName);
 
   % rename the description as well
@@ -33,4 +33,3 @@ function [img, outputName] = convertTstatsToZscore(inputImgName,  df)
   outputName = hdr.fname;
 
 end
-
