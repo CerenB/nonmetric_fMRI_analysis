@@ -61,3 +61,12 @@ end
 opt.nStepsPerPeriod = 2;
 opt.FWHM = 0; %0 2 6 
 opt = groupAverageSNR(opt);
+
+%% visualisation - 12.03.2024
+% threshold group averaged FT map
+% in nonmetric design with FFT analysis - All sounds contrast
+opt.nStepsPerPeriod = 2;
+opt.FWHM = 6;
+pvalue = 1e-3; % 1e-3
+opt.save.zmap = true;
+groupLevelzMapThreshold (opt, pvalue)
