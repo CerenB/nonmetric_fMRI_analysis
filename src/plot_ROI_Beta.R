@@ -6,6 +6,8 @@ library(cowplot)
 library(Rmisc)
 library(stringr)
 
+# for avenir font
+library(extrafont) 
 #######################################################
 
 # pathResults <- paste0('/Users/battal/Cerens_files/fMRI/Processed/RhythmCateg/',
@@ -15,6 +17,10 @@ pathResults <- paste0('/Users/battal/Cerens_files/fMRI/Processed/RhythmCateg/',
                       'RhythmBlock/derivatives/cpp_spm-stats/group/',
                       'task-RhythmBlock_space-MNI_FWHM-6_MarsBar_roi/')
 
+
+# RhythmBlock_GrahnCoord_Beta_GroupROIs_Smoothing6_Sphere5mm_202208102123
+# Nonmetric_GrahnCoord_Beta_GroupROIs_Smoothing6_Sphere5mm_202208101935
+
 # RhythmBlock_AllRhythmvsSilenceCoord_Beta_GroupROIs_Smoothing6_Sphere5mm_202301201800
 # RhythmBlock_AllRhythmvsSilenceCoord_Beta_GroupROIs_Smoothing6_Sphere10mm_202301201823
 # Nonmetric_AllRhythmvsSilenceCoord_Beta_GroupROIs_Smoothing6_Sphere5mm_202301201939
@@ -22,11 +28,11 @@ pathResults <- paste0('/Users/battal/Cerens_files/fMRI/Processed/RhythmCateg/',
 
 ########
 
-roiSize = '10' # 5 or 10mm roi sphere size 
+roiSize = '5' # 5 or 10mm roi sphere size 
 
 betas <- NA
 
-dataNames = "^(.*202301201823.*).csv$" # Sphere10mm Sphere5mm 
+dataNames = "^(.*202208102123*).csv$" # Sphere10mm Sphere5mm 
 temp = list.files(path = pathResults,pattern=dataNames)
 csvFileNb <- length(temp)     
 
@@ -51,22 +57,22 @@ betas$roi <-as.factor(betas$roi)
 #shoten the label name for better figure x-axis naming
 betas$expType<-ifelse(betas$expType == 'pitch_change', 'P4', 'P1')
 
-#make roi order to call accordingly
-# betas$roi_order <- ifelse(betas$roi == 'lSTG', 1,
-#                                  ifelse(betas$roi == 'rSTG', 2, 
-#                                         ifelse(betas$roi == 'lSMA', 3, 
-#                                                ifelse(betas$roi == 'rSMA', 4, 
-#                                                       ifelse(betas$roi == 'lpreM', 5,
-#                                                              ifelse(betas$roi == 'rpreM', 6,
-#                                                                     ifelse(betas$roi == 'lputa', 7,
-#                                                                           ifelse(betas$roi == 'rputa', 8,
-#                                                                                  ifelse(betas$roi == 'lcereb', 9, 10)))))))))
-
+# Grahn 2007 ROIs
 betas$roi_order <- ifelse(betas$roi == 'lSTG', 1,
-                          ifelse(betas$roi == 'rSTG', 2, 
-                                 ifelse(betas$roi == 'SMA', 3, 
-                                               ifelse(betas$roi == 'lpreM', 4,
-                                                      ifelse(betas$roi == 'rpreM', 5,6)))))
+                                 ifelse(betas$roi == 'rSTG', 2,
+                                        ifelse(betas$roi == 'lSMA', 3,
+                                               ifelse(betas$roi == 'rSMA', 4,
+                                                      ifelse(betas$roi == 'lpreM', 5,
+                                                             ifelse(betas$roi == 'rpreM', 6,
+                                                                    ifelse(betas$roi == 'lputa', 7,
+                                                                          ifelse(betas$roi == 'rputa', 8,
+                                                                                 ifelse(betas$roi == 'lcereb', 9, 10)))))))))
+
+# betas$roi_order <- ifelse(betas$roi == 'lSTG', 1,
+#                           ifelse(betas$roi == 'rSTG', 2, 
+#                                  ifelse(betas$roi == 'SMA', 3, 
+#                                                ifelse(betas$roi == 'lpreM', 4,
+#                                                       ifelse(betas$roi == 'rpreM', 5,6)))))
 betas$hemis <- ifelse((betas$roi_order %% 2) == 1, 'left', 'right')
 
 
@@ -144,6 +150,21 @@ df <- summarySE(data = betas,
 df
 
 
+
+# # test normality before performing t-test to see if decoding accuracy 
+# is significantly different than zero
+subsetbetas = subset(betas,expType == 'P4')
+
+subsetbetas %>%
+  group_by(condRoi) %>%
+  shapiro_test(beta)
+
+
+
+##########
+# general figure parameters 
+#########
+
 shapesize = 2
 shapetype = 21
 shapestroke = 1
@@ -163,6 +184,8 @@ nonmetricBlack= '#1b131c'
 
 # cond2 = 'Nonmetric'
 cond2 = 'Complex'
+
+
 ######################### SEPARATE ROIs to plot FIGURES
 
 ########################
@@ -181,6 +204,7 @@ df
 
 min(subsetbetas$beta)
 max(subsetbetas$beta)
+
 setlimit = c(-0.3,3.5) 
 setbreak = c(-0.5,0,0.5,1,1.5,2, 2.5, 3)
 
@@ -489,57 +513,210 @@ ggsave(filename, fig, dpi=300, width=10, height=2.5) # 1024 x 512
 
 ################################################
 
-# 7. ALL ROIs Together - Nonmetric vs. simple
+# 7. ALL ROIs Together - Nonmetric/Complex vs. simple
 
+# modification on 02/04/2025 for the manuscript 
 ################################################
-
-setlimit = c(-0.5,3.2) 
-setbreak = c(-0.5,0,0.5, 1 , 1.5, 2, 2.5, 3)
 
 subsetbetas = subset(betas,expType == 'P4')
 rois = 'allROI'
+
+
+min(subsetbetas$beta)
+max(subsetbetas$beta)
+
+# to see min/max is good/bad tapper
+# subsetbetas[which.min(subsetbetas$beta), ]
+# subsetbetas[which.max(subsetbetas$beta), ]
+
+# to see the minimum in nonmetric condition (since the first minimum is in simple)
+subsetbetas %>%
+  filter(condition == "simple") %>%
+  slice_max(beta, n = 3)
+
+# same thing but with one line
+# subsetbetas[subsetbetas$condition == "nonmetric", ][which.min(subsetbetas$beta[subsetbetas$condition == "nonmetric"]), ]
+
+
+setlimit = c(-0.4,3.3) 
+# setlimit = c(-0.3,1.5) 
+#setbreak = c(-0.3,0,0.5, 1 , 1.5, 2)
+setbreak = c(-0.4,0,3.3)
+
+
 
 df <- summarySE(data = subsetbetas, 
                 groupvars=c('expLabel','expType', 'roi_order','roi', 'condition','condExp', 'condRoi', 'RoiExp'),
                 measurevar='beta')
 df
 
-min(subsetbetas$beta)
-max(subsetbetas$beta)
+
+# All Rhythms vs. Silence ROIs
+# new_roi_labels = c(
+#   "lSTG" = "L\nSTG",
+#   "rSTG" = "R\nSTG",
+#   "SMA" = "\nSMA",
+#   "lpreM" = "L\nPremotor",
+#   "rpreM" = "R\nPremotor",
+#   "cereb" = "R\nCerebellum"
+# )
+
+# grahn 2007 rois
+new_roi_labels = c(
+  "lSTG" = "L\nSTG",
+  "rSTG" = "R\nSTG",
+  "lSMA" = "L\nSMA",
+  "rSMA" = "r\nSMA",
+  "lpreM" = "L\nPremotor",
+  "rpreM" = "R\nPremotor",
+  "rcereb" = "R\nCerebellum",
+  "lcereb" = "L\nCerebellum",
+  "rputa" = "R\nPutamen",
+  "lputa" = "L\nPutamen"
+)
 
 fig <- ggplot(data = subsetbetas, 
-              aes(x = reorder(RoiExp, roi_order),
+              aes(x = reorder(roi, roi_order),
                   y = beta, 
                   color = reorder(condExp,expLabel),
                   group = condition)) +
   geom_point(data=subsetbetas, 
-             aes(x = reorder(RoiExp, roi_order), 
+             aes(x = reorder(roi, roi_order), 
                  y = beta), 
              size = shapesize,
              position = jitter, shape = shapetype, stroke = shapestroke) + 
   stat_summary(aes(color=reorder(condExp,expLabel)), fun=mean, fun.min = mean, fun.max = mean, geom="crossbar", size=0.6, width=0.6,position = position_dodge(width=.75)) +
-  theme_classic() +
   geom_errorbar(data = df, 
                 aes(ymin = beta-se, ymax = beta+se, group = condition), 
                 color = 'black',size=0.5, width=0.15, alpha = transparent, position = position_dodge(width=.75)) +
   ggtitle("") +
   ylab("Beta Parameter Estimates (a.u.)") +
   xlab("") +
-  theme(axis.text.x=element_text(size=8, face = 'bold', angle=0, colour='black')) + # face = 'bold', 
-  theme(axis.text.y=element_text(size=8, angle=0, colour='black')) +
-  theme(axis.title.y=element_text(size=11, angle=90, colour='black')) +
+  
+  theme_classic() +
+  theme(text = element_text(family = "Avenir"), 
+        axis.text.x = element_text(size = 12, colour = 'black'),
+        axis.text.y = element_text(size = 10, colour = 'black'),
+        axis.title.y = element_text(size = 12, angle = 90, colour = 'black'),
+        plot.title = element_text(size = 12, hjust = 0.5)) +
+  
+  
   scale_y_continuous(limits=setlimit, breaks=setbreak, position="left") +
-  scale_x_discrete(labels = c("L STG","R STG","L SMA","R SMA", "L Premotor","R Premotor","L Putamen","R Putamen", "L Cereb","R Cereb"))+
+  
+  # X-axis labels
+  scale_x_discrete(labels = new_roi_labels) +
+  
+  # Scale for Y-Axis
   scale_color_manual(name = 'Conditions', labels = c(cond2, "Simple"),values=c(nonmetricGray, simplePurple)) + 
+  
+  # Enable Legend
   theme(legend.position= c(.85, .85)) +
   theme(legend.text=element_text(size=8)) +
   theme(legend.title=element_text(size=9))
+
+#   # Remove Legend
+# theme(legend.position = "none")
 fig
 
 
-filename <- paste0(pathResults, 'BetaValues_NonmetricSimple_5mm_', rois, '.png')
-ggsave(filename, fig, dpi=300, width=10, height=4) # 1024 x 512 
+filename <- paste0(pathResults, 'Grahn2007Coord_BetaValues_', cond2,'Simple_nosetbreaks_legend', rois, '_',roiSize,'mm.png')
+ggsave(filename, fig, dpi=300, width=10, height=3) # 1024 x 512 #width=10, height=4 # width=8, height=3 #width=6, height=3
 
+
+
+
+################################################
+
+# 8. ALL ROIs Together - Nonmetric/Complex vs. simple -- 
+# dividing good/bad tappers
+
+################################################
+rois = 'allROI'
+min(subsetbetas$beta)
+max(subsetbetas$beta)
+
+
+# to see the minimum in nonmetric condition (since the first minimum is in simple)
+subsetbetas %>%
+  filter(condition == "simple") %>%
+  slice_max(beta, n = 3)
+
+setlimit = c(-0.4,3.3) 
+setbreak = c(-0.4,0,3.3)
+
+
+
+df <- summarySE(data = subsetbetas, 
+                groupvars=c('expLabel','expType', 'roi_order','roi', 'condition','condExp', 'condRoi', 'RoiExp'),
+                measurevar='beta')
+df
+
+
+# grahn 2007 rois
+new_roi_labels = c(
+  "lSTG" = "L\nSTG",
+  "rSTG" = "R\nSTG",
+  "lSMA" = "L\nSMA",
+  "rSMA" = "r\nSMA",
+  "lpreM" = "L\nPremotor",
+  "rpreM" = "R\nPremotor",
+  "rcereb" = "R\nCerebellum",
+  "lcereb" = "L\nCerebellum",
+  "rputa" = "R\nPutamen",
+  "lputa" = "L\nPutamen"
+)
+
+shapes <- c(goodTapper = 1, badTapper = 2)  # 1 = Empty Circle, 17 = Filled Triangle
+
+fig <- ggplot(data = subsetbetas, 
+              aes(x = reorder(roi, roi_order),
+                  y = beta, 
+                  color = reorder(condExp,expLabel),
+                  group = condition)) +
+  geom_point(data=subsetbetas, 
+             aes(shape = subType, x = reorder(roi, roi_order), 
+                 y = beta), 
+             size = shapesize,
+             position = jitter, stroke = shapestroke) + 
+  stat_summary(aes(color=reorder(condExp,expLabel)), fun=mean, fun.min = mean, fun.max = mean, geom="crossbar", size=0.6, width=0.6,position = position_dodge(width=.75)) +
+  geom_errorbar(data = df, 
+                aes(ymin = beta-se, ymax = beta+se, group = condition), 
+                color = 'black',size=0.5, width=0.15, alpha = transparent, position = position_dodge(width=.75)) +
+  ggtitle("") +
+  ylab("Beta Parameter Estimates (a.u.)") +
+  xlab("") +
+  
+  theme_classic() +
+  theme(text = element_text(family = "Avenir"), 
+        axis.text.x = element_text(size = 12, colour = 'black'),
+        axis.text.y = element_text(size = 10, colour = 'black'),
+        axis.title.y = element_text(size = 12, angle = 90, colour = 'black'),
+        plot.title = element_text(size = 12, hjust = 0.5)) +
+  
+  
+  scale_y_continuous(limits=setlimit, breaks=setbreak, position="left") +
+  
+  # X-axis labels
+  scale_x_discrete(labels = new_roi_labels) +
+  
+  # Scale for Y-Axis
+  scale_color_manual(name = 'Conditions', labels = c(cond2, "Simple"),values=c(nonmetricGray, simplePurple)) + 
+  
+  # Shape Mapping (Without Legend)
+  scale_shape_manual(values = shapes, name = "Participant") +
+  
+  # Enable Legend
+  theme(legend.position= c(.85, .85)) +
+  theme(legend.text=element_text(size=8)) +
+  theme(legend.title=element_text(size=9))
+
+#   # Remove Legend
+# theme(legend.position = "none")
+fig
+
+
+filename <- paste0(pathResults, 'Grahn2007Coord_BetaValues_Tappers_', cond2,'Simple_nosetbreaks_legend_',roiSize,'mm.png')
+ggsave(filename, fig, dpi=300, width=10, height=3) # 1024 x 512 #width=10, height=4 # width=8, height=3 #width=6, height=3
 
 
 
@@ -590,65 +767,65 @@ simplePurple = "#8a4a95"
 # cond2 = 'Nonmetric'
 cond2 = 'Complex'
 
-# shapesize = 1.5
-# shapetype = 21
-# shapestroke = 1
-# transparent = 1 #0.6
-# jitter  = position_jitterdodge(0.2) # position_jitter(width=0.3)
-# 
-# # to find the limits of the plot
-# min(agg$beta)
-# max(agg$beta)
+shapesize = 1.5
+shapetype = 21
+shapestroke = 1
+transparent = 1 #0.6
+jitter  = position_jitterdodge(0.2) # position_jitter(width=0.3)
 
-# setlimit = c(-0.5,3) 
+# to find the limits of the plot
+min(agg$beta)
+max(agg$beta)
+
+# setlimit = c(-0.5,3)
 # setbreak = c(-0.5,0, 1 , 2, 3)
-# 
-# 
+#
+#
 # rois = 'allROI'
-# 
-# df <- summarySE(data = agg, 
+#
+# df <- summarySE(data = agg,
 #                 groupvars=c('roi_order','roi', 'condition', 'subType'),
 #                 measurevar='beta')
 # df
-# 
-# 
-# 
-# fig <- ggplot(data = agg, 
+#
+#
+#
+# fig <- ggplot(data = agg,
 #               aes(x = reorder(roi, roi_order),
-#                   y = beta, 
+#                   y = beta,
 #                   color = condition,
 #                   group = condition)) +
-#   geom_point(data=agg, 
-#              aes(x = reorder(roi, roi_order), 
-#                  y = beta), 
+#   geom_point(data=agg,
+#              aes(x = reorder(roi, roi_order),
+#                  y = beta),
 #              size = shapesize,
-#              position = jitter, shape = shapetype, stroke = shapestroke) + 
+#              position = jitter, shape = shapetype, stroke = shapestroke) +
 #   stat_summary(aes(color = condition), fun=mean, fun.min = mean, fun.max = mean, geom="crossbar", size=0.6, width=0.6,position = position_dodge(width=.75)) +
 #   theme_classic() +
-#   geom_errorbar(data = df, 
-#                 aes(ymin = beta-se, ymax = beta+se, group = condition), 
+#   geom_errorbar(data = df,
+#                 aes(ymin = beta-se, ymax = beta+se, group = condition),
 #                 color = 'black',size=0.5, width=0.15, alpha = transparent, position = position_dodge(width=.75)) +
 #   ggtitle("") +
 #   ylab("") +
 #   xlab("") +
-#   theme(axis.text.x=element_text(size=12, face = 'bold', angle=0, colour='black')) + # face = 'bold', 
+#   theme(axis.text.x=element_text(size=12, face = 'bold', angle=0, colour='black')) + # face = 'bold',
 #   theme(axis.text.y=element_text(size=12, angle=0, colour='black')) +
 #   theme(axis.title.y=element_text(size=10, angle=90, colour='black')) +
 #   scale_y_continuous(limits=setlimit, breaks=setbreak, position="left") +
 #   scale_x_discrete(labels = NULL )+
-#   scale_color_manual(name = '', labels = c(cond2, "Simple"),values=c(nonmetricGray, simplePurple)) + 
+#   scale_color_manual(name = '', labels = c(cond2, "Simple"),values=c(nonmetricGray, simplePurple)) +
 #   theme(legend.position= "none")
 #   # theme(legend.position= c(.85, .85)) +
 #   # theme(legend.text=element_text(size=8)) +
 #   # theme(legend.title=element_text(size=9))
 # fig
-# 
-# 
+#
+#
 # filename <- paste0(pathResults, 'BetaValues_NonmetricSimple_5mm_poster_noHemis_', rois, '.png')
-# # ggsave(filename, fig, dpi=300, width=15, height=6, units='cm') 
+# # ggsave(filename, fig, dpi=300, width=15, height=6, units='cm')
 # ggsave(filename, fig, dpi=300, width=6, height=3) # 1024 x 512
-# 
-# 
+#
+#
 
 
 

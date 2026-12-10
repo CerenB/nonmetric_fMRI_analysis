@@ -81,7 +81,7 @@ bidsRFX('RFX', opt, funcFWHM, conFWHM);
 % % prep for mvpa
 % bidsConcatBetaTmaps(opt, funcFWHM, 0, 0);
 %
-funcFWHM = 2;
+funcFWHM = 6;
 bidsSmoothing(funcFWHM, opt);
 
 % subject level univariate
