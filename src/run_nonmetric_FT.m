@@ -42,6 +42,9 @@ opt.calculateAverage = 1;
 % want to save each run FFT results
 opt.saveEachRun = 0;
 
+% also save ratio/harmonics maps and best-voxel figures
+opt.saveMoreMaps = 1;
+
 for iSmooth = [6] % 0 2
 
   opt.FWHM = iSmooth; % 0 2 3 or 6mm smoothing
