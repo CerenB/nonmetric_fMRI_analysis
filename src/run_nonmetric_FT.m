@@ -59,7 +59,7 @@ for iSmooth = [6] % 0 2
   opt.fftAvgMethod = 'magnitude';
   calculateSNR(opt);
 
-  % Category frequency: phase-aligned averaging for maximum sensitivity
+  % Category frequency: average phase-aligned complex spectra.
   opt.nStepsPerPeriod = 4;
   opt.fftAvgMethod = 'aligned';
   calculateSNR(opt);
@@ -73,6 +73,7 @@ opt.FWHM = 6;
 % Group average for Step 2 (time domain)
 opt.nStepsPerPeriod = 2;
 opt.fftAvgMethod = 'time';
+[subjectSummary, groupPeak] = inspectSubjectSNR(opt);
 opt = groupAverageSNR(opt);
 
 % Group average for Step 4 (magnitude)
@@ -90,6 +91,14 @@ opt = groupAverageSNR(opt);
 % in nonmetric design with FFT analysis - All sounds contrast
 opt.nStepsPerPeriod = 2;
 opt.FWHM = 6;
-pvalue = 1e-3; % 1e-3
+opt.fftAvgMethod = 'time';
 opt.save.zmap = true;
-groupLevelzMapThreshold (opt, pvalue);
+% Exploratory and Gao-style one-sided voxelwise p-values, both uncorrected.
+groupLevelzMapThreshold(opt, 1e-3);
+groupLevelzMapThreshold(opt, 1e-6);
+
+%% Optional subject-level FFT diagnostics
+% Requires opt.maskFile from getMaskFile. Select the step and method to inspect.
+% opt.nStepsPerPeriod = 2;
+% opt.fftAvgMethod = 'time';
+% [subjectSummary, groupPeak] = inspectSubjectSNR(opt);
